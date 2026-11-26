@@ -1,26 +1,88 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* ------------------------------------------------------------------ */
+/*  SWARNA & SONS — Swiss-industrial editorial                         */
+/*  Warm paper · ink · rust accent · technical crosshair guides.      */
+/* ------------------------------------------------------------------ */
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: #dce0e8;
+  --color-paper-2: #ced4de;
+  --color-ink: #121726;
+  --color-ink-2: #39415a;
+  --color-mute: #7e8599;
+  --color-rust: #1b2550;
+  --color-navy: #141a30;
+
+  --font-display: var(--font-archivo);
+  --font-sans: var(--font-archivo);
+  --font-mono: var(--font-space-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+:root { --bg: #dce0e8; --fg: #121726; }
+
+html { scroll-behavior: smooth; background: var(--bg); }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: var(--color-rust); color: #fff; }
+
+.grain::after {
+  content: ""; position: fixed; inset: 0;
+  pointer-events: none; z-index: 70; opacity: .04; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* wide industrial display */
+.display { font-family: var(--font-display); font-weight: 800; letter-spacing: 0.06em; line-height: 0.98; text-transform: uppercase; }
+.kicker { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; }
+
+/* technical guide lines */
+.rail { max-width: 1360px; margin-inline: auto; padding-inline: 20px; }
+@media (min-width: 768px) { .rail { padding-inline: 40px; } }
+.hline { height: 1px; background: rgba(22,24,31,.16); }
+.vline { width: 1px; background: rgba(22,24,31,.16); }
+.dashed-x { background-image: repeating-linear-gradient(90deg, rgba(22,24,31,.28) 0 6px, transparent 6px 12px); height: 1px; }
+.dashed-y { background-image: repeating-linear-gradient(180deg, rgba(22,24,31,.28) 0 6px, transparent 6px 12px); width: 1px; }
+
+/* reveal */
+.reveal { opacity: 0; transform: translateY(20px); transition: opacity .9s cubic-bezier(.22,1,.36,1), transform .9s cubic-bezier(.22,1,.36,1); }
+.reveal.in { opacity: 1; transform: none; }
+.img-reveal img { transform: scale(1.06); transition: transform 1.4s cubic-bezier(.22,1,.36,1); }
+.img-reveal.in img { transform: none; }
+
+.prod-shadow { filter: drop-shadow(0 18px 24px rgba(22,24,31,.22)); }
+
+/* product tile */
+.tile { background: #fff; border: 1px solid rgba(22,24,31,.1); }
+
+.heart-btn { position: absolute; top: 12px; right: 12px; z-index: 3; width: 28px; height: 28px; display: grid; place-items: center; color: var(--color-ink-2); transition: color .3s ease, transform .3s ease; }
+.heart-btn:hover { color: var(--color-rust); transform: scale(1.12); }
+
+/* buttons */
+.btn-rust { background: var(--color-rust); color: #fff; transition: filter .3s ease; }
+.btn-rust:hover { filter: brightness(1.08); }
+.btn-ink { background: var(--color-ink); color: var(--color-paper); transition: filter .3s ease; }
+.btn-ink:hover { filter: brightness(1.25); }
+.btn-line { border: 1px solid rgba(22,24,31,.4); color: var(--color-ink); transition: background .3s ease, border-color .3s ease; }
+.btn-line:hover { background: rgba(22,24,31,.05); border-color: var(--color-ink); }
+
+input, textarea {
+  font-family: var(--font-sans); background: transparent;
+  border: 0; border-bottom: 1px solid rgba(22,24,31,.3);
+  padding: 10px 0; width: 100%; color: var(--color-ink); outline: none; transition: border-color .3s ease;
+}
+input::placeholder, textarea::placeholder { color: var(--color-mute); }
+input:focus, textarea:focus { border-color: var(--color-rust); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+  .reveal { opacity: 1; transform: none; }
+  .img-reveal img { transform: none; }
 }
