@@ -1,32 +1,40 @@
 import type { Metadata } from "next";
-import { Archivo, Space_Mono } from "next/font/google";
+import { Cinzel, Lora, Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
 
-const archivo = Archivo({
-  variable: "--font-archivo",
+const cinzel = Cinzel({
+  variable: "--font-cinzel",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["400", "500", "600", "700"],
 });
 
-const spaceMono = Space_Mono({
-  variable: "--font-space-mono",
+const lora = Lora({
+  variable: "--font-lora",
   subsets: ["latin"],
-  weight: ["400", "700"],
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
+});
+
+const cormorant = Cormorant_Garamond({
+  variable: "--font-cormorant",
+  subsets: ["latin"],
+  weight: ["300", "400", "500"],
+  style: ["italic", "normal"],
 });
 
 export const metadata: Metadata = {
   title: "Swarna & Sons — Authentic handicrafts & fine metalwork · Ceylon",
   description:
-    "Swarna & Sons — authentic handicrafts, fine jewellery and gifts for over 70 years. Hand-worked silver, gold and brass, made in Kandy & Colombo, Sri Lanka.",
+    "Swarna & Sons — authentic handicrafts, fine jewellery and gifts for over seventy years. Hand-worked silver, gold and brass, made in Kandy & Colombo, Sri Lanka.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${archivo.variable} ${spaceMono.variable} h-full antialiased`}
+      className={`${cinzel.variable} ${lora.variable} ${cormorant.variable} h-full antialiased`}
     >
-      <body className="min-h-full grain">{children}</body>
+      <body className="min-h-full">{children}</body>
     </html>
   );
 }

@@ -1,88 +1,107 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------ */
-/*  SWARNA & SONS — Swiss-industrial editorial                         */
-/*  Warm paper · ink · rust accent · technical crosshair guides.      */
+/*  SWARNA & SONS — black & silver Sri Lankan toile                    */
+/*  Cinzel display · Lora body · Cormorant italic accent.             */
 /* ------------------------------------------------------------------ */
 
 @theme inline {
-  --color-paper: #dce0e8;
-  --color-paper-2: #ced4de;
-  --color-ink: #121726;
-  --color-ink-2: #39415a;
-  --color-mute: #7e8599;
-  --color-rust: #1b2550;
-  --color-navy: #141a30;
+  /* Engraved silver on black — per brand guide */
+  --color-noir: #0a0a0a;      /* Kalu Ink — primary ground */
+  --color-noir-2: #141414;    /* Charcoal — panels, cards */
+  --color-stone: #1f1c1c;     /* Stone — inputs, hover */
+  --color-ivory: #ece8d8;     /* Ivory — headlines, logo */
+  --color-silver: #cbc8bc;    /* Silver — body text */
+  --color-silver-2: #a8a598;  /* muted silver */
+  --color-ash: #86837a;
+  --color-dim: #57544c;
+  --color-gold: #c8a45c;      /* Temple Gold — accent only */
 
-  --font-display: var(--font-archivo);
-  --font-sans: var(--font-archivo);
-  --font-mono: var(--font-space-mono);
+  --font-display: var(--font-cinzel);
+  --font-body: var(--font-lora);
+  --font-accent: var(--font-cormorant);
 }
 
-:root { --bg: #dce0e8; --fg: #121726; }
+:root { --bg: #0a0a0a; --fg: #cbc8bc; }
 
 html { scroll-behavior: smooth; background: var(--bg); }
 
 body {
   background: var(--bg);
   color: var(--fg);
-  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--font-body), Georgia, serif;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
 
-::selection { background: var(--color-rust); color: #fff; }
+::selection { background: var(--color-ivory); color: var(--color-noir); }
 
-.grain::after {
-  content: ""; position: fixed; inset: 0;
-  pointer-events: none; z-index: 70; opacity: .04; mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
+.display { font-family: var(--font-display); letter-spacing: 0.06em; line-height: 1.04; text-transform: uppercase; }
+.accent-i { font-family: var(--font-accent); font-style: italic; }
+.kicker { font-family: var(--font-display); font-size: 11px; letter-spacing: 0.34em; text-transform: uppercase; }
 
-/* wide industrial display */
-.display { font-family: var(--font-display); font-weight: 800; letter-spacing: 0.06em; line-height: 0.98; text-transform: uppercase; }
-.kicker { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; }
-
-/* technical guide lines */
-.rail { max-width: 1360px; margin-inline: auto; padding-inline: 20px; }
+.rail { max-width: 1200px; margin-inline: auto; padding-inline: 24px; }
 @media (min-width: 768px) { .rail { padding-inline: 40px; } }
-.hline { height: 1px; background: rgba(22,24,31,.16); }
-.vline { width: 1px; background: rgba(22,24,31,.16); }
-.dashed-x { background-image: repeating-linear-gradient(90deg, rgba(22,24,31,.28) 0 6px, transparent 6px 12px); height: 1px; }
-.dashed-y { background-image: repeating-linear-gradient(180deg, rgba(22,24,31,.28) 0 6px, transparent 6px 12px); width: 1px; }
 
-/* reveal */
+/* ivory hairline (never pure white) */
+.rule { height: 1px; background: linear-gradient(90deg, transparent, rgba(236,232,216,.3), transparent); }
+
+/* lotus rule — small divider used under the wordmark */
+.lotus-rule { display: inline-flex; align-items: center; gap: 10px; color: var(--color-gold); }
+.lotus-rule::before, .lotus-rule::after { content: ""; width: 48px; height: 1px; background: rgba(200,164,92,.5); }
+
+/* reveals — hidden until the IntersectionObserver adds .in */
 .reveal { opacity: 0; transform: translateY(20px); transition: opacity .9s cubic-bezier(.22,1,.36,1), transform .9s cubic-bezier(.22,1,.36,1); }
 .reveal.in { opacity: 1; transform: none; }
-.img-reveal img { transform: scale(1.06); transition: transform 1.4s cubic-bezier(.22,1,.36,1); }
-.img-reveal.in img { transform: none; }
+.zoom-rise { opacity: 0; transform: scale(.97); transition: opacity 1.1s cubic-bezier(.22,1,.36,1), transform 1.1s cubic-bezier(.22,1,.36,1); }
+.zoom-rise.in { opacity: 1; transform: none; }
+.img-reveal img { opacity: 0; transform: scale(1.06); transition: opacity 1.2s cubic-bezier(.22,1,.36,1), transform 1.4s cubic-bezier(.22,1,.36,1); }
+.img-reveal.in img { opacity: 1; transform: none; }
 
-.prod-shadow { filter: drop-shadow(0 18px 24px rgba(22,24,31,.22)); }
+/* framed side panels using brand vine artwork */
+.vine-frame {
+  background-image: url("/brand/frame-sides.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
 
-/* product tile */
-.tile { background: #fff; border: 1px solid rgba(22,24,31,.1); }
+/* product plate on black */
+.plate { position: relative; overflow: hidden; background: #000; border: 1px solid rgba(236,232,216,.14); }
+.plate img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 1.2s cubic-bezier(.22,1,.36,1); }
+.group:hover .plate img { transform: scale(1.05); }
 
-.heart-btn { position: absolute; top: 12px; right: 12px; z-index: 3; width: 28px; height: 28px; display: grid; place-items: center; color: var(--color-ink-2); transition: color .3s ease, transform .3s ease; }
-.heart-btn:hover { color: var(--color-rust); transform: scale(1.12); }
+/* buttons — pills per UI spec, hover sweep left→right */
+.btn-silver, .btn-line { position: relative; overflow: hidden; border-radius: 9999px; isolation: isolate; }
+.btn-silver { background: var(--color-ivory); color: var(--color-noir); }
+.btn-line { border: 1px solid rgba(236,232,216,.4); color: var(--color-ivory); transition: border-color .4s ease; }
+.btn-line:hover { border-color: var(--color-gold); }
+.btn-line::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: rgba(236,232,216,.08); transform: translateX(-101%);
+  transition: transform .4s cubic-bezier(.22,1,.36,1);
+}
+.btn-line:hover::before { transform: translateX(0); }
+.btn-silver::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: #fff; transform: translateX(-101%);
+  transition: transform .4s cubic-bezier(.22,1,.36,1);
+}
+.btn-silver:hover::before { transform: translateX(0); }
 
-/* buttons */
-.btn-rust { background: var(--color-rust); color: #fff; transition: filter .3s ease; }
-.btn-rust:hover { filter: brightness(1.08); }
-.btn-ink { background: var(--color-ink); color: var(--color-paper); transition: filter .3s ease; }
-.btn-ink:hover { filter: brightness(1.25); }
-.btn-line { border: 1px solid rgba(22,24,31,.4); color: var(--color-ink); transition: background .3s ease, border-color .3s ease; }
-.btn-line:hover { background: rgba(22,24,31,.05); border-color: var(--color-ink); }
+/* arched-top frame for collection cards */
+.arched { border-top-left-radius: 9999px; border-top-right-radius: 9999px; overflow: hidden; }
 
 input, textarea {
-  font-family: var(--font-sans); background: transparent;
-  border: 0; border-bottom: 1px solid rgba(22,24,31,.3);
-  padding: 10px 0; width: 100%; color: var(--color-ink); outline: none; transition: border-color .3s ease;
+  font-family: var(--font-body); background: transparent;
+  border: 0; border-bottom: 1px solid rgba(236,232,216,.28);
+  padding: 12px 0; width: 100%; color: var(--color-ivory); outline: none; transition: border-color .4s ease;
 }
-input::placeholder, textarea::placeholder { color: var(--color-mute); }
-input:focus, textarea:focus { border-color: var(--color-rust); }
+input::placeholder, textarea::placeholder { color: var(--color-dim); }
+input:focus, textarea:focus { border-color: var(--color-gold); }
 
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
-  .reveal { opacity: 1; transform: none; }
-  .img-reveal img { transform: none; }
+  .reveal, .zoom-rise { opacity: 1; transform: none; }
+  .img-reveal img { opacity: 1; transform: none; filter: none; }
 }
