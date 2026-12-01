@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -41,26 +41,26 @@ const NAV: [string, string][] = [
   ["Enquire", "#contact"],
 ];
 
-const HERITAGE = [
-  ["1950s", "The workshop opens in Kandy"],
-  ["1970s", "Temple caskets & ceremonial work"],
-  ["2000s", "A commission for Buckingham Palace"],
-  ["Today", "Kandy & Colombo, patrons worldwide"],
+const HERITAGE: [string, string, string][] = [
+  ["1950s", "The workshop opens in Kandy", "/work/ig/i09.jpg"],
+  ["1970s", "Temple caskets & ceremonial work", "/work/ig/i11.jpg"],
+  ["2000s", "A commission for Buckingham Palace", "/work/ig/i05.jpg"],
+  ["Today", "Kandy & Colombo, patrons worldwide", "/work/ig/i10.jpg"],
 ];
 const COLLECTIONS = [
   ["Sacred", "/work/ig/i09.jpg"],
   ["Ceremonial", "/work/ig/i11.jpg"],
-  ["Awards", "/work/ig/i05.jpg"],
-  ["Tableware", "/work/ig/i06.jpg"],
+  ["Awards", "/work/ig/i06.jpg"],
+  ["Tableware", "/work/ig/i05.jpg"],
   ["Home", "/work/ig/i10.jpg"],
 ];
-const MAKING = [
-  ["I", "Design", "A pencil sketch shaped around your intent", "1 week"],
-  ["II", "Raising", "Sheet metal beaten and hammered into form", "2 weeks"],
-  ["III", "Chasing", "Each motif carved and engraved by hand", "3–4 weeks"],
-  ["IV", "Finishing", "Gilding, polish, hallmark and engraving", "1 week"],
+const SIGNATURE = [
+  { src: "/work/ig/i08.jpg", title: "Seated Bodhisattva", meta: "Gilded bronze · Kandy", width: "w-[70vw] md:w-[30vw]", ratio: "aspect-[3/4]" },
+  { src: "/work/ig/i02.jpg", title: "Ceremonial Vessel", meta: "Repoussé silver · Colombo", width: "w-[56vw] md:w-[21vw]", ratio: "aspect-square" },
+  { src: "/work/ig/i01.jpg", title: "Temple Casket", meta: "Chased silver · Kandy", width: "w-[50vw] md:w-[19vw]", ratio: "aspect-[3/4]" },
+  { src: "/work/ig/i12.jpg", title: "Offering Bowl", meta: "Hand-raised silver", width: "w-[64vw] md:w-[27vw]", ratio: "aspect-[4/3]" },
+  { src: "/work/ig/i11.jpg", title: "Ritual Lamp", meta: "Engraved silver · Kandy", width: "w-[56vw] md:w-[21vw]", ratio: "aspect-square" },
 ];
-const TRUSTED = ["Royal households", "Sacred temples", "Ministries", "Grand hotels"];
 const SHOWROOMS = [
   ["I", "Kandy", "Queens Hotel Building", "Mon–Sat · 9–6"],
   ["II", "Colombo", "Main showroom", "Mon–Sat · 10–7"],
@@ -68,12 +68,31 @@ const SHOWROOMS = [
 ];
 
 /* framed section wrapper — silver vine borders left & right */
-function Framed({ id, children, className = "" }: { id?: string; children: React.ReactNode; className?: string }) {
+function Framed({
+  id,
+  children,
+  className = "",
+  wide = false,
+  ownFrame = false,
+}: {
+  id?: string;
+  children: React.ReactNode;
+  className?: string;
+  wide?: boolean;
+  ownFrame?: boolean;
+}) {
   return (
-    <section id={id} className={`relative overflow-hidden py-24 md:py-28 ${className}`}>
-      <img src="/brand/frame-sides.jpg" alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full object-fill opacity-90" />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-noir/30 via-noir/85 to-noir/30" />
-      <div className="zoom-rise rail relative mx-auto max-w-[640px] text-center">{children}</div>
+    <section id={id} className={`framed-section relative overflow-hidden py-24 md:py-28 ${className}`}>
+      {ownFrame && (
+        <>
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 bg-cover bg-center bg-no-repeat opacity-90"
+            style={{ backgroundImage: "url(/brand/section-frame-craftsman.webp)", backgroundAttachment: "fixed" }}
+          />
+        </>
+      )}
+      <div className={`zoom-rise rail relative mx-auto text-center ${wide ? "max-w-[900px]" : "max-w-[640px]"}`}>{children}</div>
     </section>
   );
 }
@@ -82,36 +101,267 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
 }
 
 export default function Home() {
-  useEffect(() => {
-    const io = new IntersectionObserver(
-      (es) => es.forEach((e) => e.isIntersecting && (e.target.classList.add("in"), io.unobserve(e.target))),
-      { threshold: 0.1 }
-    );
-    document.querySelectorAll(".reveal, .img-reveal, .zoom-rise").forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, []);
+  const heroRef = useRef<HTMLElement>(null);
+  const heroZoomRef = useRef<HTMLDivElement>(null);
+  const heroTargetRef = useRef<HTMLSpanElement>(null);
+  const heroVeilRef = useRef<HTMLDivElement>(null);
 
-  /* hero parallax */
   useEffect(() => {
-    const imgs = Array.from(document.querySelectorAll<HTMLElement>(".hero-art"));
-    if (!imgs.length) return;
-    let raf = 0;
-    const update = () => {
-      const y = window.scrollY;
-      const max = window.innerHeight * 0.3;
-      const t = Math.min(y * 0.3, max);
-      // translate only — no scaling; revealed area is black and blends with the section
-      imgs.forEach((img) => { img.style.transform = `translate3d(0, ${t.toFixed(1)}px, 0)`; });
-    };
-    const onScroll = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); cancelAnimationFrame(raf); };
+    const mm = gsap.matchMedia();
+
+    /* hero: fly into the wordmark, land on black, then the craftsman appears */
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      const hero = heroRef.current;
+      const zoom = heroZoomRef.current;
+      const target = heroTargetRef.current;
+      const veil = heroVeilRef.current;
+      if (!hero || !zoom || !target || !veil) return;
+
+      /* centre of the "O" in SONS (offsets ignore transforms, so safe to re-measure) */
+      const ox = () => target.offsetLeft + target.offsetWidth / 2;
+      const oy = () => target.offsetTop + target.offsetHeight / 2;
+
+      gsap.from(".hero-in", { opacity: 0, y: 24, duration: 1.1, stagger: 0.15, ease: "power3.out" });
+
+      gsap
+        .timeline({
+          scrollTrigger: { trigger: hero, start: "top top", end: "+=3%", pin: true, scrub: true, invalidateOnRefresh: true },
+        })
+        .to(".hero-actions", { autoAlpha: 0, duration: 0.05, ease: "none" }, 0)
+        .to(".hero-art", { scale: 1.8, opacity: 0, duration: 0.3, ease: "power1.in" }, 0)
+        .fromTo(
+          zoom,
+          { x: 0, y: 0 },
+          {
+            x: () => hero.clientWidth / 2 - (zoom.offsetLeft + ox()),
+            y: () => hero.clientHeight / 2 - (zoom.offsetTop + oy()),
+            duration: 0.3,
+            ease: "power2.inOut",
+          },
+          0
+        )
+        .fromTo(
+          zoom,
+          { scale: 1, transformOrigin: () => `${ox()}px ${oy()}px` },
+          { scale: 60, duration: 0.55, ease: "expo.in", force3D: false },
+          0
+        )
+        .to(veil, { opacity: 1, duration: 0.08, ease: "none" }, 0.45)
+        .to("#craftsman", { autoAlpha: 1, duration: 0.08, ease: "power2.out" }, 0.45)
+        .fromTo(
+          "#craftsman .zoom-rise",
+          { opacity: 0, scale: 0.92, filter: "blur(6px)" },
+          { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.2, ease: "power3.out", immediateRender: false },
+          0.45
+        )
+        .fromTo(
+          "#craftsman .reveal",
+          { opacity: 0, y: 20 },
+          { opacity: 1, y: 0, duration: 0.15, stagger: 0.02, ease: "power3.out", immediateRender: false },
+          0.48
+        )
+        .to({}, { duration: 0.32 }, 0.68);
+
+      gsap.set("#craftsman", { autoAlpha: 0 });
+
+      gsap.utils.toArray<HTMLElement>(".framed-section").forEach((section) => {
+        if (section.id === "craftsman" || section.id === "signature") return;
+        const zoomRise = section.querySelector<HTMLElement>(".zoom-rise");
+        const reveals = section.querySelectorAll<HTMLElement>(".reveal");
+        const images = section.querySelectorAll<HTMLElement>(".img-reveal img");
+
+        const tl = gsap.timeline({
+          scrollTrigger: { trigger: section, start: "top 85%", toggleActions: "play none none reverse", invalidateOnRefresh: true },
+        });
+
+        if (zoomRise) {
+          tl.fromTo(
+            zoomRise,
+            { opacity: 0, scale: 0.92, filter: "blur(6px)" },
+            { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.45, ease: "power3.out" },
+            0
+          );
+        }
+        if (reveals.length) {
+          tl.fromTo(
+            reveals,
+            { opacity: 0, y: 20 },
+            { opacity: 1, y: 0, duration: 0.35, stagger: 0.04, ease: "power3.out" },
+            0.05
+          );
+        }
+        if (images.length) {
+          tl.fromTo(
+            images,
+            { opacity: 0, scale: 1.04 },
+            { opacity: 1, scale: 1, duration: 0.5, ease: "power3.out" },
+            0.08
+          );
+        }
+      });
+
+      const pageFrame = document.querySelector<HTMLElement>(".page-frame");
+
+      /* heritage: alternating timeline — the centre line draws with the scroll,
+         then each entry lands (dot grows into a ring, text rises) as the line reaches it */
+      const heritage = document.querySelector<HTMLElement>("#heritage");
+      const timelineEl = heritage?.querySelector<HTMLElement>(".heritage-timeline");
+      const line = heritage?.querySelector<HTMLElement>(".heritage-line");
+
+      if (heritage && timelineEl && line) {
+        gsap.fromTo(
+          line,
+          { scaleY: 0 },
+          {
+            scaleY: 1,
+            ease: "none",
+            scrollTrigger: { trigger: timelineEl, start: "top 72%", end: "bottom 60%", scrub: 0.6, invalidateOnRefresh: true },
+          }
+        );
+
+        gsap.utils.toArray<HTMLElement>("#heritage .heritage-item").forEach((item) => {
+          const dot = item.querySelector<HTMLElement>(".heritage-dot");
+          const ring = item.querySelector<HTMLElement>(".heritage-ring");
+          const copy = item.querySelector<HTMLElement>(".heritage-copy");
+          const photo = item.querySelector<HTMLElement>(".heritage-photo");
+          const photoImg = item.querySelector<HTMLElement>(".heritage-photo img");
+
+          const tl = gsap.timeline({
+            scrollTrigger: { trigger: item, start: "top 78%", toggleActions: "play none none reverse" },
+          });
+
+          if (dot) tl.fromTo(dot, { scale: 0.2, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.45, ease: "back.out(2)" }, 0);
+          if (ring) tl.fromTo(ring, { scale: 0.3, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.7, ease: "power2.out" }, 0.05);
+          if (copy) tl.fromTo(copy, { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.08);
+
+          /* the photo opens in step with the scroll — its edge tracks the line as it arrives */
+          if (photo) {
+            gsap.fromTo(
+              photo,
+              { clipPath: "inset(0% 0% 100% 0%)" },
+              {
+                clipPath: "inset(0% 0% 0% 0%)",
+                ease: "none",
+                scrollTrigger: { trigger: photo, start: "top 88%", end: "top 55%", scrub: 0.5, invalidateOnRefresh: true },
+              }
+            );
+          }
+          if (photoImg) {
+            gsap.fromTo(
+              photoImg,
+              { scale: 1.18 },
+              {
+                scale: 1,
+                ease: "none",
+                scrollTrigger: { trigger: photo, start: "top 88%", end: "top 55%", scrub: 0.5, invalidateOnRefresh: true },
+              }
+            );
+          }
+        });
+      }
+
+      /* signature: vertical scroll pins the section and walks the strip sideways */
+      const signature = document.querySelector<HTMLElement>("#signature");
+      const track = signature?.querySelector<HTMLElement>(".horizontal-track");
+
+      if (signature && track) {
+        const distance = () => Math.max(0, track.scrollWidth - window.innerWidth);
+
+        const walk = gsap.to(track, {
+          x: () => -distance(),
+          ease: "none",
+          scrollTrigger: {
+            trigger: signature,
+            start: "top top",
+            end: () => "+=" + (distance() + window.innerHeight * 0.5),
+            pin: true,
+            scrub: 1,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+          },
+        });
+
+      /* each panel reveals once as it slides in — image wipes up, text rises */
+      gsap.utils.toArray<HTMLElement>("#signature .horizontal-panel").forEach((panel) => {
+        const media = panel.querySelector<HTMLElement>(".horizontal-media");
+        const mediaImg = panel.querySelector<HTMLElement>(".horizontal-media img");
+        const items = panel.querySelectorAll<HTMLElement>(".horizontal-reveal");
+
+        const tl = gsap.timeline({
+          scrollTrigger: { trigger: panel, containerAnimation: walk, start: "left 88%", toggleActions: "play none none reverse" },
+        });
+
+        if (media)
+          tl.fromTo(
+            media,
+            { clipPath: "inset(0% 0% 100% 0%)" },
+            { clipPath: "inset(0% 0% 0% 0%)", duration: 0.8, ease: "power3.inOut" },
+            0
+          );
+        if (mediaImg) tl.fromTo(mediaImg, { scale: 1.18 }, { scale: 1, duration: 1, ease: "power3.out" }, 0);
+        if (items.length)
+          tl.fromTo(items, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.5, stagger: 0.08, ease: "power3.out" }, 0.1);
+      });
+
+      }
+
+      /* near the end of the page, lift the fixed frame away as the footer arrives */
+      const footer = document.querySelector<HTMLElement>("footer");
+      if (pageFrame && footer) {
+        const lift = () => {
+          /* lift the frame by exactly how far the footer has entered the viewport,
+             so its bottom edge tracks the footer instead of covering it */
+          const overlap = Math.max(0, window.innerHeight - footer.getBoundingClientRect().top);
+          gsap.set(pageFrame, { y: -overlap });
+        };
+
+        lift();
+        window.addEventListener("scroll", lift, { passive: true });
+        window.addEventListener("resize", lift);
+
+        return () => {
+          window.removeEventListener("scroll", lift);
+          window.removeEventListener("resize", lift);
+          gsap.set(pageFrame, { y: 0 });
+        };
+      }
+    });
+    /* every other section reveals on scroll */
+    mm.add(
+      { motion: "(prefers-reduced-motion: no-preference)", reduced: "(prefers-reduced-motion: reduce)" },
+      (context) => {
+        const reduced = context.conditions?.reduced;
+        /* the craftsman is driven by the hero sequence unless motion is reduced */
+        const pick = (selector: string) =>
+          gsap.utils.toArray<HTMLElement>(selector).filter((el) => reduced || !el.closest(".framed-section"));
+        const reveal = (selector: string, from: gsap.TweenVars, to: gsap.TweenVars, start: string) =>
+          pick(selector).forEach((el) => {
+            gsap.fromTo(el, from, {
+              ...to,
+              ease: "power3.out",
+              scrollTrigger: { trigger: el, start, toggleActions: "play none none reverse" },
+            });
+          });
+
+        reveal(".zoom-rise", { opacity: 0, scale: 0.95, y: 30, filter: "blur(4px)" }, { opacity: 1, scale: 1, y: 0, filter: "blur(0px)", duration: 0.55 }, "top 85%");
+        reveal(".reveal", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4 }, "top 92%");
+        reveal(".img-reveal img", { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: 0.6 }, "top 94%");
+      }
+    );
+
+    return () => mm.revert();
   }, []);
 
   return (
     <div className="relative bg-noir text-silver">
+      {/* one fixed frame behind every section — it never moves or stretches, only content scrolls over it */}
+      <div aria-hidden className="page-frame pointer-events-none fixed inset-0 z-0">
+        <div
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-90"
+          style={{ backgroundImage: "url(/brand/section-frame-craftsman.webp)" }}
+        />
+      </div>
+
       {/* ===================== NAV ===================== */}
       <header className="fixed inset-x-0 top-4 z-50 px-4">
         <div className="relative mx-auto flex max-w-[1180px] items-center justify-between overflow-hidden rounded-full border border-silver/20 bg-noir/60 px-6 py-3 shadow-[0_8px_30px_rgba(0,0,0,.5)] backdrop-blur-md md:px-10">
@@ -138,26 +388,32 @@ export default function Home() {
       </header>
 
       {/* ===================== 01 · HERO ===================== */}
-      <section id="top" className="relative flex min-h-[100svh] items-center justify-center overflow-hidden bg-noir">
-        <img src="/brand/hero-art.webp" alt="" aria-hidden className="hero-art absolute inset-0 hidden h-full w-full object-cover will-change-transform md:block" />
-        <img src="/brand/hero-art-mobile.webp" alt="" aria-hidden className="hero-art absolute inset-0 h-full w-full object-cover will-change-transform md:hidden" />
-        <div className="relative z-10 px-6 text-center">
-          <h1 className="reveal display leading-[0.92] text-ivory">
+      <section id="top" ref={heroRef} className="relative flex h-[100svh] items-center justify-center overflow-hidden bg-noir">
+        <img src="/brand/hero-art.webp" alt="" aria-hidden className="hero-art pointer-events-none absolute inset-0 hidden h-full w-full object-cover md:block" />
+        <img src="/brand/hero-art-mobile.webp" alt="" aria-hidden className="hero-art pointer-events-none absolute inset-0 h-full w-full object-cover md:hidden" />
+        {/* wordmark — scrolling flies into the "O" */}
+        <div ref={heroZoomRef} className="relative z-10 px-6 text-center">
+          <h1 className="hero-in display leading-[0.92] text-ivory">
             <span className="block text-[15vw] md:text-[8.5vw]">SWARNA</span>
-            <span className="block text-[11vw] md:text-[6vw]">&amp; SONS</span>
+            <span className="block text-[11vw] md:text-[6vw]">
+              &amp; S<span ref={heroTargetRef}>O</span>NS
+            </span>
           </h1>
-          <div className="reveal mt-12 flex flex-wrap items-center justify-center gap-4">
-            <a href="#collections" className="btn-line rounded-full px-9 py-4 text-[11px] uppercase tracking-[0.2em]">Explore collections</a>
-            <a href="#contact" className="btn-line rounded-full px-9 py-4 text-[11px] uppercase tracking-[0.2em]">Begin a commission</a>
+          <div className="hero-actions mt-12">
+            <div className="hero-in flex flex-wrap items-center justify-center gap-4">
+              <a href="#collections" className="btn-silver">Explore collections</a>
+              <a href="#contact" className="btn-line">Begin a commission</a>
+            </div>
           </div>
         </div>
+        {/* black screen at the end of the zoom */}
+        <div ref={heroVeilRef} aria-hidden className="pointer-events-none absolute inset-0 z-20 bg-noir opacity-0" />
       </section>
 
       {/* ===================== 02 · THE CRAFTSMAN ===================== */}
-      <Framed id="craftsman">
-        <Eyebrow>The master craftsman</Eyebrow>
+      <Framed id="craftsman" ownFrame className="z-10 motion-safe:-mt-[100svh]">
         <h2 className="reveal display mt-5 text-3xl text-ivory md:text-5xl">
-          Hands that <span className="accent-i lowercase text-silver">honour tradition</span>
+          Hands that <span className="text-silver">honour tradition</span>
         </h2>
         <div className="reveal mx-auto mt-10 w-48 overflow-hidden rounded-sm border border-ivory/15 md:w-56">
           <img src="/work/ig/i09.jpg" alt="The master craftsman's work" className="aspect-[3/4] w-full object-cover grayscale" />
@@ -168,26 +424,51 @@ export default function Home() {
           and engraving metal by hand — for temples, heads of state and families across the world.
         </p>
         <p className="reveal accent-i mt-6 text-lg text-silver-2">“The metal remembers every strike of the hammer.”</p>
-        <a href="#craftsman" className="reveal btn-line mt-9 inline-block px-8 py-3.5 text-[11px] uppercase tracking-[0.2em]">Read our story</a>
+        <a href="#craftsman" className="reveal btn-silver mt-9">Read our story</a>
       </Framed>
 
       {/* ===================== 03 · HERITAGE ===================== */}
-      <Framed id="heritage">
-        <div className="reveal mx-auto flex w-fit"><Mandala className="h-16 w-16 text-silver/70" /></div>
-        <Eyebrow>Since the 1950s</Eyebrow>
-        <h2 className="reveal display mt-4 text-3xl text-ivory md:text-5xl">
-          A legacy <span className="accent-i lowercase text-silver">in silver</span>
+      <Framed id="heritage" wide className="!py-32 md:!py-44">
+        <div className="reveal mx-auto flex w-fit"><Mandala className="h-20 w-20 text-silver/70 md:h-24 md:w-24 spin-slow" /></div>
+        <h2 className="reveal display mt-6 text-4xl text-ivory md:text-6xl">
+          A legacy <span className="text-silver">in silver</span>
         </h2>
-        <div className="mt-14 grid grid-cols-2 gap-x-8 gap-y-10 text-left sm:grid-cols-4">
-          {HERITAGE.map(([y, t], i) => (
-            <div key={y} className="reveal border-t border-ivory/20 pt-4" style={{ transitionDelay: `${i * 80}ms` }}>
-              <div className="display text-lg text-gold">{y}</div>
-              <p className="mt-2 text-sm text-silver-2">{t}</p>
-            </div>
-          ))}
-        </div>
-        <div className="reveal mt-12 flex flex-wrap justify-center gap-x-10 gap-y-2 kicker text-silver-2">
-          <span>70+ years</span><span>·</span><span>100% handmade</span><span>·</span><span>3 generations</span>
+        <div className="heritage-timeline relative mx-auto mt-16 max-w-[820px] text-left md:mt-24">
+          {/* the line the scroll draws */}
+          <div className="heritage-line absolute left-[7px] top-0 h-full w-px origin-top bg-gradient-to-b from-transparent via-gold/60 to-transparent md:left-1/2" />
+
+          <div className="space-y-14 md:space-y-0">
+            {HERITAGE.map(([y, t, img], i) => {
+              const textLeft = i % 2 === 0;
+              return (
+                <div key={y} className="heritage-item group relative pl-12 md:grid md:grid-cols-2 md:items-center md:gap-x-16 md:py-7 md:pl-0">
+                  <span className="heritage-dot absolute left-[7px] top-2 z-10 h-3.5 w-3.5 -translate-x-1/2 rounded-full border border-gold bg-noir transition-transform duration-500 group-hover:scale-125 md:left-1/2 md:top-1/2 md:-translate-y-1/2">
+                    <span className="heritage-ring absolute -inset-2 rounded-full border border-gold/45" />
+                  </span>
+
+                  <div
+                    className={`heritage-copy md:row-start-1 ${
+                      textLeft ? "md:col-start-1 md:pr-8 md:text-right" : "md:col-start-2 md:pl-8"
+                    }`}
+                  >
+                    <div className="display text-2xl text-gold md:text-3xl transition-transform duration-500 group-hover:scale-105">{y}</div>
+                    <p className={`mt-2.5 max-w-[300px] text-sm leading-relaxed text-silver-2 md:mt-3 md:text-base ${textLeft ? "md:ml-auto" : ""}`}>{t}</p>
+                  </div>
+
+                  <div
+                    className={`heritage-photo mt-5 border border-ivory/15 bg-black md:row-start-1 md:mt-0 ${
+                      textLeft ? "md:col-start-2" : "md:col-start-1"
+                    }`}
+                  >
+                    <div className="relative aspect-[4/3] overflow-hidden">
+                      <img src={img} alt={t} loading="lazy" className="h-full w-full object-cover grayscale transition-all duration-700 group-hover:grayscale-0" />
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-noir/50 to-transparent" />
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </Framed>
 
@@ -195,61 +476,60 @@ export default function Home() {
       <Framed id="collections">
         <div className="reveal mx-auto flex w-fit"><Lotus className="h-8 w-8 text-gold" /></div>
         <h2 className="reveal display mt-4 text-3xl text-ivory md:text-5xl">
-          Our <span className="accent-i lowercase text-silver">collections</span>
+          Our <span className="text-silver">collections</span>
         </h2>
         <p className="reveal accent-i mt-3 text-lg text-silver-2">Each piece shaped by hand, each one a story.</p>
         <div className="mt-12 grid grid-cols-2 gap-5 sm:grid-cols-5">
           {COLLECTIONS.map(([name, img], i) => (
             <a key={name} href="#contact" className="reveal group" style={{ transitionDelay: `${i * 70}ms` }}>
-              <div className="arched img-reveal relative aspect-[3/4] border border-ivory/15 bg-black">
-                <img src={img} alt={name} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+              <div className="arched img-reveal relative aspect-[3/4] border border-ivory/15 bg-black transition-transform duration-500 group-hover:scale-110">
+                <img src={img} alt={name} loading="lazy" className="h-full w-full object-cover grayscale transition-all duration-700 group-hover:grayscale-0" />
                 <div className="absolute inset-0 bg-gradient-to-t from-noir/70 to-transparent" />
               </div>
               <div className="kicker mt-3 text-silver transition-colors group-hover:text-gold">{name}</div>
             </a>
           ))}
         </div>
-        <a href="#contact" className="reveal btn-line mt-12 inline-block px-8 py-3.5 text-[11px] uppercase tracking-[0.2em]">View all pieces</a>
+        <a href="#contact" className="reveal btn-silver mt-12">View all pieces</a>
       </Framed>
 
-      {/* ===================== 05 · THE MAKING ===================== */}
-      <Framed id="making">
-        <Eyebrow>From sketch to heirloom</Eyebrow>
-        <h2 className="reveal display mt-4 text-3xl text-ivory md:text-5xl">
-          The art <span className="accent-i lowercase text-silver">of the hand</span>
-        </h2>
-        <div className="mt-14 grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4">
-          {MAKING.map(([n, t, d, w], i) => (
-            <div key={n} className="reveal" style={{ transitionDelay: `${i * 80}ms` }}>
-              <div className="mx-auto flex w-fit"><Mandala className="h-12 w-12 text-silver/60" /></div>
-              <div className="display mt-4 text-sm text-gold">{n} · {t}</div>
-              <p className="mt-2 text-xs leading-relaxed text-silver-2">{d}</p>
-              <p className="accent-i mt-2 text-sm text-silver">{w}</p>
+      {/* ===================== 05 · SIGNATURE WORKS — horizontal case study ===================== */}
+      <section id="signature" className="signature-section framed-section relative h-[100svh] overflow-hidden">
+        <div className="relative flex h-full flex-col justify-center">
+          <div className="horizontal-track flex w-max items-center gap-8 px-6 will-change-transform md:gap-14 md:px-16">
+            {/* intro */}
+            <div className="horizontal-panel w-[80vw] max-w-[520px] shrink-0 md:w-[420px]">
+              <p className="horizontal-reveal kicker text-gold">◆ Gallery</p>
+              <h2 className="horizontal-reveal display mt-4 text-4xl text-ivory md:text-6xl">
+                Signature <span className="text-silver">works</span>
+              </h2>
+              <p className="horizontal-reveal mt-5 max-w-sm text-sm leading-relaxed text-silver-2 md:text-base">
+                A walk through pieces now held in temples, palaces and private collections around the world.
+              </p>
+              <a href="#collections" className="horizontal-reveal btn-silver mt-8">Full gallery</a>
             </div>
-          ))}
-        </div>
-        <a href="#collections" className="reveal btn-line mt-12 inline-block px-8 py-3.5 text-[11px] uppercase tracking-[0.2em]">Watch the workshop</a>
-      </Framed>
 
-      {/* ===================== 06 · SIGNATURE WORKS ===================== */}
-      <Framed id="signature">
-        <Eyebrow>Gallery</Eyebrow>
-        <h2 className="reveal display mt-4 text-3xl text-ivory md:text-5xl">
-          Signature <span className="accent-i lowercase text-silver">works</span>
-        </h2>
-        <div className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-4">
-          <div className="img-reveal plate col-span-2 row-span-2 aspect-[3/4] md:col-span-2">
-            <img src="/work/ig/i08.jpg" alt="Seated Bodhisattva" loading="lazy" />
+            {/* stills of different sizes hanging along the strip */}
+            {SIGNATURE.map(({ src, title, meta, width, ratio }, i) => (
+              <figure
+                key={src}
+                className={`horizontal-panel group shrink-0 ${width} ${i % 2 === 1 ? "md:translate-y-12" : "md:-translate-y-4"}`}
+              >
+                <figcaption className="horizontal-reveal mb-4 flex items-baseline justify-between gap-6 border-t border-ivory/20 pt-3">
+                  <span className="display text-[13px] text-silver">{title}</span>
+                  <span className="text-right text-[10px] uppercase tracking-[0.18em] text-silver-2">{meta}</span>
+                </figcaption>
+                <div className={`horizontal-media relative overflow-hidden border border-ivory/15 bg-black ${ratio}`}>
+                  <img src={src} alt={title} loading="lazy" className="h-full w-full object-cover grayscale" />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-noir/50 to-transparent" />
+                </div>
+              </figure>
+            ))}
           </div>
-          {["/work/ig/i02.jpg", "/work/ig/i01.jpg", "/work/ig/i12.jpg", "/work/ig/i11.jpg"].map((s) => (
-            <div key={s} className="img-reveal plate aspect-square">
-              <img src={s} alt="Signature work" loading="lazy" />
-            </div>
-          ))}
+
+
         </div>
-        <p className="reveal mt-8 text-sm text-silver-2">Pieces now held in temples, palaces and private collections around the world.</p>
-        <a href="#collections" className="reveal btn-line mt-8 inline-block px-8 py-3.5 text-[11px] uppercase tracking-[0.2em]">Full gallery</a>
-      </Framed>
+      </section>
 
       {/* ===================== 07 · COMMISSION ===================== */}
       <Framed id="contact">
@@ -262,8 +542,8 @@ export default function Home() {
           <input placeholder="Occasion — temple · award · gift · wedding" />
           <textarea placeholder="Describe your piece" rows={3} />
           <div className="flex flex-wrap justify-center gap-4 pt-2">
-            <button className="btn-silver px-8 py-3.5 text-[11px] uppercase tracking-[0.2em]">Send enquiry</button>
-            <button className="btn-line px-8 py-3.5 text-[11px] uppercase tracking-[0.2em]">Request brochure</button>
+            <button className="btn-silver">Send enquiry</button>
+            <button className="btn-line">Request brochure</button>
           </div>
         </form>
       </Framed>
@@ -279,32 +559,27 @@ export default function Home() {
           <p className="display text-sm text-silver">Michael Samacki</p>
           <p className="kicker mt-1 text-silver-2">Patron · Colombo</p>
         </div>
-        <div className="reveal mt-10 flex flex-wrap justify-center gap-x-6 gap-y-2 kicker text-silver-2">
-          {TRUSTED.map((t, i) => (
-            <span key={t} className="flex items-center gap-6">{t}{i < TRUSTED.length - 1 && <span className="text-gold">◆</span>}</span>
-          ))}
-        </div>
       </Framed>
 
       {/* ===================== 09 · SHOWROOMS ===================== */}
       <Framed id="showrooms">
         <Eyebrow>Visit us</Eyebrow>
         <h2 className="reveal display mt-4 text-3xl text-ivory md:text-5xl">
-          Our <span className="accent-i lowercase text-silver">showrooms</span>
+          Our <span className="text-silver">showrooms</span>
         </h2>
         <div className="mt-14 grid grid-cols-1 gap-10 sm:grid-cols-3">
           {SHOWROOMS.map(([n, city, place, hrs], i) => (
-            <div key={city} className="reveal" style={{ transitionDelay: `${i * 80}ms` }}>
-              <div className="display text-2xl text-gold">{n}</div>
-              <div className="display mt-3 text-lg text-ivory">{city}</div>
+            <div key={city} className="reveal showroom-block group" style={{ transitionDelay: `${i * 80}ms` }}>
+              <div className="display text-2xl text-gold transition-transform duration-500 group-hover:scale-110">{n}</div>
+              <div className="display mt-3 text-lg text-ivory transition-colors duration-500 group-hover:text-gold">{city}</div>
               <p className="mt-2 text-sm text-silver-2">{place}</p>
               <p className="accent-i mt-1 text-sm text-silver">{hrs}</p>
             </div>
           ))}
         </div>
         <div className="reveal mt-12 flex flex-wrap justify-center gap-4">
-          <a href="#" className="btn-line px-8 py-3.5 text-[11px] uppercase tracking-[0.2em]">Get directions</a>
-          <a href="#" className="btn-silver px-8 py-3.5 text-[11px] uppercase tracking-[0.2em]">WhatsApp</a>
+          <a href="#" className="btn-line">Get directions</a>
+          <a href="#" className="btn-silver">WhatsApp</a>
         </div>
       </Framed>
 
@@ -338,7 +613,7 @@ export default function Home() {
                   { l: "YouTube", d: "M22 12s0-3.2-.4-4.7a2.5 2.5 0 0 0-1.8-1.8C18.3 5 12 5 12 5s-6.3 0-7.8.5A2.5 2.5 0 0 0 2.4 7.3C2 8.8 2 12 2 12s0 3.2.4 4.7a2.5 2.5 0 0 0 1.8 1.8C5.7 19 12 19 12 19s6.3 0 7.8-.5a2.5 2.5 0 0 0 1.8-1.8C22 15.2 22 12 22 12Zm-12 3V9l5 3-5 3Z", url: "#" },
                   { l: "X", d: "M17.5 3h3l-6.6 7.5L21.5 21h-6l-4.7-6.1L5.4 21H2.4l7-8L2.5 3h6.1l4.2 5.6L17.5 3Zm-1 16h1.7L7.6 4.8H5.8L16.5 19Z", url: "#" },
                 ].map((s) => (
-                  <a key={s.l} href={s.url} target="_blank" rel="noreferrer" aria-label={s.l} className="grid h-9 w-9 place-items-center rounded-full border border-ivory/30 text-ivory transition-colors hover:border-gold hover:text-gold">
+                  <a key={s.l} href={s.url} target="_blank" rel="noreferrer" aria-label={s.l} className="grid h-9 w-9 place-items-center rounded-full border border-ivory/30 text-ivory transition-all duration-300 hover:scale-110 hover:border-gold hover:text-gold">
                     <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden><path d={s.d} /></svg>
                   </a>
                 ))}
