@@ -125,17 +125,18 @@ export default function Home() {
 
       gsap
         .timeline({
-          scrollTrigger: { trigger: hero, start: "top top", end: "+=3%", pin: true, scrub: true, invalidateOnRefresh: true },
+          /* stretch the pin so the fly-in reads slowly, then let the craftsman snap in */
+          scrollTrigger: { trigger: hero, start: "top top", end: "+=180%", pin: true, scrub: true, invalidateOnRefresh: true },
         })
-        .to(".hero-actions", { autoAlpha: 0, duration: 0.05, ease: "none" }, 0)
-        .to(".hero-art", { scale: 1.8, opacity: 0, duration: 0.3, ease: "power1.in" }, 0)
+        .to(".hero-actions", { autoAlpha: 0, duration: 0.04, ease: "none" }, 0)
+        .to(".hero-art", { scale: 1.8, opacity: 0, duration: 0.45, ease: "power1.in" }, 0)
         .fromTo(
           zoom,
           { x: 0, y: 0 },
           {
             x: () => hero.clientWidth / 2 - (zoom.offsetLeft + ox()),
             y: () => hero.clientHeight / 2 - (zoom.offsetTop + oy()),
-            duration: 0.3,
+            duration: 0.55,
             ease: "power2.inOut",
           },
           0
@@ -143,24 +144,24 @@ export default function Home() {
         .fromTo(
           zoom,
           { scale: 1, transformOrigin: () => `${ox()}px ${oy()}px` },
-          { scale: 60, duration: 0.55, ease: "expo.in", force3D: false },
+          { scale: 60, duration: 0.9, ease: "expo.in", force3D: false },
           0
         )
-        .to(veil, { opacity: 1, duration: 0.08, ease: "none" }, 0.45)
-        .to("#craftsman", { autoAlpha: 1, duration: 0.08, ease: "power2.out" }, 0.45)
+        .to(veil, { opacity: 1, duration: 0.05, ease: "none" }, 0.9)
+        .to("#craftsman", { autoAlpha: 1, duration: 0.03, ease: "power2.out" }, 0.95)
         .fromTo(
           "#craftsman .zoom-rise",
           { opacity: 0, scale: 0.92, filter: "blur(6px)" },
-          { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.2, ease: "power3.out", immediateRender: false },
-          0.45
+          { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.09, ease: "power3.out", immediateRender: false },
+          0.95
         )
         .fromTo(
           "#craftsman .reveal",
           { opacity: 0, y: 20 },
-          { opacity: 1, y: 0, duration: 0.15, stagger: 0.02, ease: "power3.out", immediateRender: false },
-          0.48
+          { opacity: 1, y: 0, duration: 0.06, stagger: 0.008, ease: "power3.out", immediateRender: false },
+          0.96
         )
-        .to({}, { duration: 0.32 }, 0.68);
+        .to({}, { duration: 0.02 }, 0.98);
 
       gsap.set("#craftsman", { autoAlpha: 0 });
 
